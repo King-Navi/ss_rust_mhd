@@ -1,4 +1,5 @@
 use mhd_file::*;
+
 #[test]
 pub fn return_header() -> std::io::Result<()> {
     let hdr = read::reader::read_mhd_header(
@@ -13,4 +14,9 @@ pub fn return_header() -> std::io::Result<()> {
         .unwrap_or(false);
     println!("Big endian: {big_endian}");
     Ok(())
+}
+
+#[test]
+pub fn paniccc(){
+    panic!("Make this test fail");
 }

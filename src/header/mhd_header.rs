@@ -1,7 +1,9 @@
-#[derive(Debug, Clone, Default)]
+use serde::Serialize;
+
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct MhdHeader {
     pub object_type: Option<String>,
-    pub n_dims: Option<usize>,
+    pub n_dims: Option<usize>,                         //imagen 2D o volumen 3D).
 
     pub binary_data: Option<bool>,                     // default práctico: true
     pub binary_data_byte_order_msb: Option<bool>,      // alternativa histórica
@@ -15,14 +17,16 @@ pub struct MhdHeader {
     pub center_of_rotation: Option<Vec<f64>>,          // len = D
     pub anatomical_orientation: Option<String>,
 
-    pub element_spacing: Option<Vec<f64>>,             // len = D (o usa ElementSize)
-    pub dim_size: Option<Vec<usize>>,                  // len = D
+    pub element_spacing: Option<Vec<f64>>,             // tamaño físico del vóxel (mm) por eje.
+    pub dim_size: Option<Vec<usize>>,                  // (X,Y,Z).
     pub element_number_of_channels: Option<usize>,     // default: 1
 
-    pub element_type: Option<ElementType>,
-    pub element_data_file: Option<ElementDataFile>,    // Single | List | Local
+    pub element_type: Option<ElementType>,             //tipo de dato (MET_UCHAR, MET_USHORT, MET_FLOAT, etc.).
+    pub element_data_file: Option<ElementDataFile>,    //nombre del .raw (o LOCAL/LIST).  Single | List | Local
 
     pub header_size: Option<usize>,                    // para LOCAL
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unknown_keys: Option<std::collections::BTreeMap<String, String>>,
 }
 
 impl MhdHeader {
@@ -84,7 +88,8 @@ impl MhdHeader {
 }
 
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ElementType {
     MetChar,     // i8
     MetUChar,    // u8
@@ -115,7 +120,8 @@ impl std::str::FromStr for ElementType {
 }
 
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
+#[serde(tag = "kind", content = "value")]
 pub enum ElementDataFile {
     Single(String),      // "Case48.raw"
     List(Vec<String>),   // "LIST" + líneas siguientes
